@@ -25,7 +25,7 @@ yarn add with-custom-cursor
 import { type RefObject } from "react"
 
 type CursorProps = {
-    ref: RefObject<HTMLDivElement>
+    ref: RefObject<HTMLDivElement> // required to work!
 }
 export const Cursor = ({ ref }: CursorProps) => {
     return (
@@ -87,6 +87,67 @@ Returns a new component that renders your cursor and the wrapped component.
 ## Example
 
 <img src="cursor-min.gif" alt="Custom Cursor Example" style="width:50%;max-width:320px;min-width:160px;" />
+
+## Adding Animations
+
+Animating your custom cursor is straightforward with `with-custom-cursor` , as it is fully compatible with any _React-friendly_ animation or CSS library.
+
+### 1. Style Your Cursor Component
+
+First, remove `position: absolute` and `pointer-events: none` from your cursor's style. These will be handled by the wrapper, allowing your cursor to animate freely:
+
+```css
+.cursor {
+    width: 16rem;
+    height: 16rem;
+    background-color: #fff;
+    align-items: center;
+    justify-content: center;
+    border-radius: 50%;
+    z-index: 9;
+    display: flex;
+}
+```
+### 2. Add Animation to Your Cursor
+
+Wrap your cursor component in a `<div>` (recommended) or any html element with `position: absolute` and `pointer-events: none` (these styles were removed from the cursor itself). You can now use any animation library, such as `framer-motion` , `tailwindcss` , or `gsap` , etc... To animate your cursor.
+
+Below is an example using `framer-motion` to create a pulsing effect:
+
+```tsx
+import { motion } from "framer-motion"
+import { type RefObject } from "react"
+
+type CursorProps = {
+    ref: RefObject<HTMLDivElement>
+    label: string
+    color?: string
+}
+
+export const Cursor = ({ label, color="white", ref}: CursorProps) => {
+    return (
+        <div ref={ref} style={{ position: "absolute", pointerEvents: "none" }}>
+            <motion.div
+            className="cursor"
+            style={{ backgroundColor: color }}
+            animate={{
+                scale: [1, 1.2, 1]
+            }}
+            transition={{
+                duration: 1.5,
+                repeat: Infinity,
+                ease: "easeInOut",
+            }}
+            >
+                <label>{label}</label>
+            </motion.div>
+        </div>
+        
+    )
+}
+```
+
+That's it! You can now add any animation to your custom cursor component. Feel free to experiment with different libraries and effects to achieve the look and feel you want.
 
 ## Contributing
 Contributions are welcome! Please open an issue or submit a pull request.
