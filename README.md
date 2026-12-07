@@ -60,19 +60,50 @@ export const Cursor = ({ label }: CursorProps) => {
 import { WithCustomCursor } from "with-custom-cursor"
 import { Cursor } from "./cursor"
 
-const Card = () => {
+type CardProps = {
+    title: string
+    description: string
+}
+
+const Card = ({ title, description }: CardProps) => {
     return (
         <div className="card">
-            <h1>Card</h1>
-            <p>Lorem ipsum dolor sit amet consectetur adipisicing elit. Quisquam, voluptatibus.</p>
+            <h1>{title}</h1>
+            <p>{description}</p>
         </div>
     )
 }
 
 export const CardWithCursor = WithCustomCursor(Card, Cursor)
+```
 
-// Card's props go on the component as usual; the cursor's props go in `cursorProps`
-<CardWithCursor cursorProps={{ label: "see more" }} />
+### 4. Use It
+
+`CardWithCursor` takes `Card`'s props as usual, and the cursor's props in `cursorProps`. Both can come from your data:
+
+```tsx
+import { CardWithCursor } from "./card-with-cursor"
+
+type Project = {
+    id: number
+    name: string
+    summary: string
+}
+
+export const ProjectList = ({ projects }: { projects: Project[] }) => {
+    return (
+        <section className="projects">
+            {projects.map((project) => (
+                <CardWithCursor
+                    key={project.id}
+                    title={project.name}
+                    description={project.summary}
+                    cursorProps={{ label: `Open ${project.name}` }}
+                />
+            ))}
+        </section>
+    )
+}
 ```
 
 The library positions the cursor, keeps it above the page, hides it from screen readers, and only shows it for a mouse (not for touch or pen).
@@ -92,6 +123,64 @@ Works with React 18 and 19.
 - The cursor component no longer takes a `ref`. Remove it.
 - Pass the cursor's props in `cursorProps` instead of next to the wrapped component's props.
 - Remove `position: absolute`, `pointer-events: none` and `z-index` from your cursor's CSS; the library handles them.
+
+**Before (1.x)**
+
+```tsx
+import { type RefObject } from "react"
+
+type CursorProps = {
+    ref: RefObject<HTMLDivElement>
+    label: string
+}
+
+export const Cursor = ({ ref, label }: CursorProps) => {
+    return (
+        <div className="cursor" ref={ref}>
+            <label>{label}</label>
+        </div>
+    )
+}
+
+export const CardWithCursor = WithCustomCursor(Card, Cursor)
+
+<CardWithCursor title="Project" description="A short summary" label="see more" />
+```
+
+```css
+.cursor {
+    /* ... */
+    position: absolute;
+    pointer-events: none;
+    z-index: 9;
+}
+```
+
+**After (2.x)**
+
+```tsx
+type CursorProps = {
+    label: string
+}
+
+export const Cursor = ({ label }: CursorProps) => {
+    return (
+        <div className="cursor">
+            <label>{label}</label>
+        </div>
+    )
+}
+
+export const CardWithCursor = WithCustomCursor(Card, Cursor)
+
+<CardWithCursor title="Project" description="A short summary" cursorProps={{ label: "see more" }} />
+```
+
+```css
+.cursor {
+    /* ... */
+}
+```
 
 ## Example
 
