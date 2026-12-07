@@ -1,9 +1,0 @@
-.wrapper {
-    display: contents;
-}
-
-.cursor {
-    position: absolute;
-    pointer-events: none;
-    opacity: 0;
-}
