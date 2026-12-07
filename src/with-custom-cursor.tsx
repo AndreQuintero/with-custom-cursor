@@ -3,6 +3,26 @@ import { useRef, useState, type ComponentType, type PointerEvent } from "react"
 // `cursorProps` is optional only when all of the cursor component's props are optional
 type CursorPropsOf<C> = Partial<C> extends C ? { cursorProps?: C } : { cursorProps: C }
 
+/**
+ * Wraps a component so that, while a mouse is over it, the system pointer is hidden
+ * and `CursorComponent` follows the mouse instead.
+ *
+ * - Call it once, outside your components (at module level), not inside a render.
+ * - The returned component takes `WrappedComponent`'s props plus `cursorProps`,
+ *   the props for `CursorComponent`.
+ * - The pointer sits at the centre of the cursor's root element. Give extras such as
+ *   a label `position: absolute` so they don't move that centre.
+ * - The cursor shows only for a mouse (not touch or pen) and is hidden from screen readers.
+ *   Cursor components need no `ref` and may animate their own `transform`.
+ *
+ * @example
+ * const Cursor = ({ label }: { label: string }) => <div className="cursor">{label}</div>
+ * const Card = ({ title }: { title: string }) => <article>{title}</article>
+ *
+ * export const CardWithCursor = WithCustomCursor(Card, Cursor)
+ *
+ * <CardWithCursor title="Project" cursorProps={{ label: "Open" }} />
+ */
 export const WithCustomCursor = <P extends object, C extends object = object>(
   WrappedComponent: ComponentType<P>,
   CursorComponent: ComponentType<C>

@@ -1,0 +1,42 @@
+# with-custom-cursor
+
+> React higher-order component that replaces the mouse cursor over a component with any React element, with animation support. React 18 and 19, TypeScript types included, ESM only, under 1 KB.
+
+Use it when a component should show a custom, React-rendered cursor (a label, a shape, an animated element) while the mouse is over it. For a plain image cursor, CSS `cursor: url(...)` is enough.
+
+## Install
+
+npm install with-custom-cursor
+
+## Usage
+
+```tsx
+import { WithCustomCursor } from "with-custom-cursor"
+
+type CursorProps = { label: string }
+const Cursor = ({ label }: CursorProps) => <div className="cursor">{label}</div>
+
+type CardProps = { title: string }
+const Card = ({ title }: CardProps) => <article className="card">{title}</article>
+
+// Call once, at module level, never inside a component's render
+export const CardWithCursor = WithCustomCursor(Card, Cursor)
+
+// Card's props as usual; the cursor's props go in `cursorProps`
+<CardWithCursor title="Project" cursorProps={{ label: "Open" }} />
+```
+
+## Rules
+
+- `WithCustomCursor(WrappedComponent, CursorComponent)` returns a component taking `WrappedComponent`'s props plus `cursorProps` (required only if the cursor has required props).
+- The pointer sits at the centre of the cursor's root element. Position extras such as a label with `position: absolute`.
+- The cursor component needs no `ref` and no `position`, `pointer-events` or `z-index`; the library handles them. It may animate its own `transform` (CSS, framer-motion, GSAP).
+- The cursor shows only for a mouse, not touch or pen, and is hidden from screen readers (`aria-hidden`).
+- The wrapped component gets no extra layout box, so its flex or grid styles keep working.
+- Known limit: inside a parent with a CSS `transform` or `filter`, the cursor is offset.
+- Upgrading from 1.x: drop the `ref` prop from the cursor, and move cursor props into `cursorProps`.
+
+## Links
+
+- README: https://github.com/AndreQuintero/with-custom-cursor#readme
+- Changelog: https://github.com/AndreQuintero/with-custom-cursor/blob/main/CHANGELOG.md
