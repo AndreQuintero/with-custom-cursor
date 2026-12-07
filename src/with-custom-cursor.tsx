@@ -1,82 +1,45 @@
-import { useRef, useState, type ComponentType, type MouseEvent, type RefObject } from "react"
-import styles from "./index.module.css"
+import { useRef, useState, type ComponentType, type PointerEvent } from "react"
 
-// Helper type to create better error messages
-type RequireRef<T extends HTMLElement> = {
-  /**
-   * The cursor component must accept a 'ref' prop of type RefObject<HTMLElement>.
-   * This ref is automatically provided by WithCustomCursor - you don't need to pass it manually.
-   * 
-   * Example:
-   * const Cursor = ({ label, ref }: { label: string; ref: RefObject<HTMLDivElement> }) => (
-   *   <div ref={ref}>{label}</div>
-   * )
-   */
-  ref: RefObject<T>
-}
+// `cursorProps` is optional only when all of the cursor component's props are optional
+type CursorPropsOf<C> = Partial<C> extends C ? { cursorProps?: C } : { cursorProps: C }
 
-export const WithCustomCursor = <
-  P extends object,
-  T extends HTMLElement = HTMLElement,
-  CursorProps extends RequireRef<T> = RequireRef<T>
->(
+export const WithCustomCursor = <P extends object, C extends object = object>(
   WrappedComponent: ComponentType<P>,
-  CursorComponent: ComponentType<CursorProps>
-  ) => {
-     // Exclude 'ref' from CursorProps since the library handles it internally
-    type PublicCursorProps = Omit<CursorProps, 'ref'>
+  CursorComponent: ComponentType<C>
+) => {
+  function CustomCursor({ cursorProps, ...props }: P & CursorPropsOf<C>) {
+    const cursor = useRef<HTMLDivElement>(null)
+    const [isCursorVisible, setIsCursorVisible] = useState(false)
 
-    return function CustomCursor(props: P & PublicCursorProps) {
-      const cursor = useRef<T>(null)
-      const [ isCursorVisible, setIsCursorvisible ] = useState(false)
-
-      const mouseMove = (e: MouseEvent<HTMLDivElement>) => {
-        const rect = e.currentTarget.getBoundingClientRect()
-        const axisX = e.clientX - rect.left
-        const axisY = e.clientY - rect.top
-        if (cursor && cursor.current) {
-          const { x, y } = getCenterOfCursor(
-            cursor.current.clientWidth,
-            cursor.current.clientHeight,
-            axisX,
-            axisY
-          )
-          cursor.current.style.transform = `translate3d(${x}px, ${y}px, 0)`
-        }
+    const move = (e: PointerEvent) => {
+      const el = cursor.current
+      if (el) {
+        // Measure the user's element: an absolutely positioned one gives our box no size
+        const size = el.firstElementChild ?? el
+        // Centre the cursor on the pointer; the box is fixed at the viewport's top-left
+        el.style.transform = `translate3d(${e.clientX - size.clientWidth / 2}px, ${e.clientY - size.clientHeight / 2}px, 0)`
       }
-  
-      const getCenterOfCursor = (
-        widthElement: number,
-        heightElement: number,
-        xAxis: number,
-        yAxis: number
-      ) => {
-        const x = xAxis - widthElement / 2
-        const y = yAxis - heightElement / 2
-  
-        return { x, y }
-      }
-  
-      // Create cursor props object with ref ommited to the parent component, 
-      // only the cursor props and wrapped props can be passed ahead
-      const cursorPropsWithRef = {
-        ref: cursor,
-        ...(props as PublicCursorProps),
-      } as CursorProps
-  
-
-      return (
-        <div className={styles.wrapper} 
-          onMouseEnter={() => setIsCursorvisible(true)}
-          onMouseLeave={() => setIsCursorvisible(false)}
-        >
-            <div className={styles.cursor} style={{ opacity: isCursorVisible ? 1 : 0, pointerEvents: 'none' }}>
-              <CursorComponent {...cursorPropsWithRef} />
-            </div>
-            <div onMouseMove={mouseMove} style={{ cursor: 'none' }}>
-              <WrappedComponent {...(props as P)} />
-            </div> 
-        </div>
-      )
     }
+
+    return (
+      // display: contents adds no layout box, so the wrapped component keeps its place in flex/grid parents
+      <div style={{ display: 'contents', cursor: 'none' }}
+        // Touch and pen have no hovering pointer to replace: a tap would leave the cursor stuck on screen
+        onPointerEnter={(e) => { if (e.pointerType === 'mouse') { move(e); setIsCursorVisible(true) } }}
+        onPointerMove={(e) => { if (e.pointerType === 'mouse') move(e) }}
+        onPointerLeave={() => setIsCursorVisible(false)}
+      >
+        {/* shortcut: an ancestor with a CSS transform/filter turns `fixed` into `absolute` and offsets the cursor; portal to document.body if users hit that */}
+        {/* fixed always creates a stacking context, so the user's own z-index can't lift the cursor: keep it on top here */}
+        <div ref={cursor} aria-hidden="true"
+          style={{ position: 'fixed', top: 0, left: 0, zIndex: 2147483647, pointerEvents: 'none', opacity: isCursorVisible ? 1 : 0 }}
+        >
+          <CursorComponent {...(cursorProps as C)} />
+        </div>
+        <WrappedComponent {...(props as P)} />
+      </div>
+    )
   }
+  CustomCursor.displayName = `WithCustomCursor(${WrappedComponent.displayName || WrappedComponent.name || 'Component'})`
+  return CustomCursor
+}

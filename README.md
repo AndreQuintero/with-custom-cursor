@@ -22,15 +22,13 @@ yarn add with-custom-cursor
 ### 1. Create Your Custom Cursor Component
 
 ```tsx
-import { type RefObject } from "react"
-
 type CursorProps = {
-    ref: RefObject<HTMLDivElement> // required to work!
+    label: string
 }
-export const Cursor = ({ ref }: CursorProps) => {
+export const Cursor = ({ label }: CursorProps) => {
     return (
-        <div className="cursor" ref={ref}>
-            <label>see more</label>
+        <div className="cursor">
+            <label>{label}</label>
         </div>
     )
 }
@@ -45,8 +43,6 @@ export const Cursor = ({ ref }: CursorProps) => {
     align-items: center;
     justify-content: center;
     border-radius: 50%;
-    position: absolute;
-    z-index: 9;
     display: flex;
 }
 
@@ -64,11 +60,16 @@ export const Cursor = ({ ref }: CursorProps) => {
 import { WithCustomCursor } from "with-custom-cursor"
 import { Cursor } from "./cursor"
 
-const Card = () => {
+type CardProps = {
+    title: string
+    description: string
+}
+
+const Card = ({ title, description }: CardProps) => {
     return (
         <div className="card">
-            <h1>Card</h1>
-            <p>Lorem ipsum dolor sit amet consectetur adipisicing elit. Quisquam, voluptatibus.</p>
+            <h1>{title}</h1>
+            <p>{description}</p>
         </div>
     )
 }
@@ -76,13 +77,110 @@ const Card = () => {
 export const CardWithCursor = WithCustomCursor(Card, Cursor)
 ```
 
+### 4. Use It
+
+`CardWithCursor` takes `Card`'s props as usual, and the cursor's props in `cursorProps`. Both can come from your data:
+
+```tsx
+import { CardWithCursor } from "./card-with-cursor"
+
+type Project = {
+    id: number
+    name: string
+    summary: string
+}
+
+export const ProjectList = ({ projects }: { projects: Project[] }) => {
+    return (
+        <section className="projects">
+            {projects.map((project) => (
+                <CardWithCursor
+                    key={project.id}
+                    title={project.name}
+                    description={project.summary}
+                    cursorProps={{ label: `Open ${project.name}` }}
+                />
+            ))}
+        </section>
+    )
+}
+```
+
+The library positions the cursor, keeps it above the page, hides it from screen readers, and only shows it for a mouse (not for touch or pen).
+
 ## API
 
 ### `WithCustomCursor(WrappedComponent, CursorComponent)`
 - `WrappedComponent`: The component you want to enhance with a custom cursor.
-- `CursorComponent`: The cursor component (must accept a `ref` prop).
+- `CursorComponent`: Any component; it is the cursor.
 
-Returns a new component that renders your cursor and the wrapped component.
+Returns a new component that takes `WrappedComponent`'s props plus `cursorProps`, the props for `CursorComponent` (optional when the cursor has no required props).
+
+Works with React 18 and 19.
+
+## Upgrading from 1.x
+
+- The cursor component no longer takes a `ref`. Remove it.
+- Pass the cursor's props in `cursorProps` instead of next to the wrapped component's props.
+- Remove `position: absolute`, `pointer-events: none` and `z-index` from your cursor's CSS; the library handles them.
+
+**Before (1.x)**
+
+```tsx
+import { type RefObject } from "react"
+
+type CursorProps = {
+    ref: RefObject<HTMLDivElement>
+    label: string
+}
+
+export const Cursor = ({ ref, label }: CursorProps) => {
+    return (
+        <div className="cursor" ref={ref}>
+            <label>{label}</label>
+        </div>
+    )
+}
+
+export const CardWithCursor = WithCustomCursor(Card, Cursor)
+
+<CardWithCursor title="Project" description="A short summary" label="see more" />
+```
+
+```css
+.cursor {
+    /* ... */
+    position: absolute;
+    pointer-events: none;
+    z-index: 9;
+}
+```
+
+**After (2.x)**
+
+```tsx
+type CursorProps = {
+    label: string
+}
+
+export const Cursor = ({ label }: CursorProps) => {
+    return (
+        <div className="cursor">
+            <label>{label}</label>
+        </div>
+    )
+}
+
+export const CardWithCursor = WithCustomCursor(Card, Cursor)
+
+<CardWithCursor title="Project" description="A short summary" cursorProps={{ label: "see more" }} />
+```
+
+```css
+.cursor {
+    /* ... */
+}
+```
 
 ## Example
 
@@ -90,64 +188,29 @@ Returns a new component that renders your cursor and the wrapped component.
 
 ## Adding Animations
 
-Animating your custom cursor is straightforward with `with-custom-cursor` , as it is fully compatible with any _React-friendly_ animation or CSS library.
-
-### 1. Style Your Cursor Component
-
-First, remove `position: absolute` and `pointer-events: none` from your cursor's style. These will be handled by the wrapper, allowing your cursor to animate freely:
-
-```css
-.cursor {
-    width: 16rem;
-    height: 16rem;
-    background-color: #fff;
-    align-items: center;
-    justify-content: center;
-    border-radius: 50%;
-    z-index: 9;
-    display: flex;
-}
-```
-### 2. Add Animation to Your Cursor
-
-Wrap your cursor component in a `<div>` (recommended) or any html element with `position: absolute` and `pointer-events: none` (these styles were removed from the cursor itself). You can now use any animation library, such as `framer-motion` , `tailwindcss` , or `gsap` , etc... To animate your cursor.
-
-Below is an example using `framer-motion` to create a pulsing effect:
+Your cursor component can use any animation library or CSS animation directly; the library moves its own wrapper, so your transforms never conflict with it. An example with `framer-motion`:
 
 ```tsx
 import { motion } from "framer-motion"
-import { type RefObject } from "react"
 
 type CursorProps = {
-    ref: RefObject<HTMLDivElement>
     label: string
     color?: string
 }
 
-export const Cursor = ({ label, color="white", ref}: CursorProps) => {
+export const Cursor = ({ label, color = "white" }: CursorProps) => {
     return (
-        <div ref={ref} style={{ position: "absolute", pointerEvents: "none" }}>
-            <motion.div
+        <motion.div
             className="cursor"
             style={{ backgroundColor: color }}
-            animate={{
-                scale: [1, 1.2, 1]
-            }}
-            transition={{
-                duration: 1.5,
-                repeat: Infinity,
-                ease: "easeInOut",
-            }}
-            >
-                <label>{label}</label>
-            </motion.div>
-        </div>
-        
+            animate={{ scale: [1, 1.2, 1] }}
+            transition={{ duration: 1.5, repeat: Infinity, ease: "easeInOut" }}
+        >
+            <label>{label}</label>
+        </motion.div>
     )
 }
 ```
-
-That's it! You can now add any animation to your custom cursor component. Feel free to experiment with different libraries and effects to achieve the look and feel you want.
 
 ## Contributing
 Contributions are welcome! Please open an issue or submit a pull request.

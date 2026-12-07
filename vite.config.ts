@@ -8,19 +8,12 @@ export default defineConfig({
    build: {
     lib: {
       entry: 'src/index.tsx',
-      name: 'WithCustomCursor',
       fileName: (format) => `index.${format}.js`,
-      formats: ['es', 'umd'],
+      formats: ['es'],
     },
-    cssCodeSplit: true,
     rollupOptions: {
-      external: ['react', 'react-dom'],
-      output: {
-        globals: {
-          react: 'React',
-          'react-dom': 'ReactDOM',
-        },
-      },
+      // react/jsx-runtime is a separate import id: without it here, React's JSX code gets bundled in
+      external: ['react', 'react/jsx-runtime'],
     },
   },
 })
