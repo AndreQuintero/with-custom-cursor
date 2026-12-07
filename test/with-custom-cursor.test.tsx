@@ -62,3 +62,7 @@ test('hides the cursor from screen readers and adds no layout box around the com
   expect(box.getAttribute('aria-hidden')).toBe('true')
   expect(card.parentElement!.style.display).toBe('contents')
 })
+
+test('names the component after the wrapped one in React DevTools', () => {
+  expect(CardWithCursor.displayName).toBe('WithCustomCursor(Card)')
+})

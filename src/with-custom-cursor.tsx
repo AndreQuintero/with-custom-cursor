@@ -7,15 +7,15 @@ export const WithCustomCursor = <P extends object, C extends object = object>(
   WrappedComponent: ComponentType<P>,
   CursorComponent: ComponentType<C>
 ) => {
-  return function CustomCursor({ cursorProps, ...props }: P & CursorPropsOf<C>) {
+  function CustomCursor({ cursorProps, ...props }: P & CursorPropsOf<C>) {
     const cursor = useRef<HTMLDivElement>(null)
     const [isCursorVisible, setIsCursorVisible] = useState(false)
 
     const move = (e: PointerEvent) => {
       const el = cursor.current
-      // Measure the user's element: an absolutely positioned one gives our box no size
-      const size = el?.firstElementChild ?? el
-      if (el && size) {
+      if (el) {
+        // Measure the user's element: an absolutely positioned one gives our box no size
+        const size = el.firstElementChild ?? el
         // Centre the cursor on the pointer; the box is fixed at the viewport's top-left
         el.style.transform = `translate3d(${e.clientX - size.clientWidth / 2}px, ${e.clientY - size.clientHeight / 2}px, 0)`
       }
@@ -40,4 +40,6 @@ export const WithCustomCursor = <P extends object, C extends object = object>(
       </div>
     )
   }
+  CustomCursor.displayName = `WithCustomCursor(${WrappedComponent.displayName || WrappedComponent.name || 'Component'})`
+  return CustomCursor
 }
