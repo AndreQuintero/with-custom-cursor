@@ -1,5 +1,11 @@
 # Changelog
 
+## 2.0.1
+
+### Fixed
+
+- `require('with-custom-cursor/package.json')` works again. Some tools read a dependency's `package.json` this way, and the `exports` field added in 2.0.0 blocked it.
+
 ## 2.0.0
 
 ### Breaking changes
