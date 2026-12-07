@@ -1,0 +1,22 @@
+# Asks Context7 to re-index the docs after each push to main, so AI coding agents get current docs.
+# Setup from https://context7.com/docs/integrations/github-actions
+name: Refresh Context7 Docs
+
+on:
+  push:
+    branches: [ main ]
+
+jobs:
+  refresh:
+    runs-on: ubuntu-latest
+    env:
+      CONTEXT7_API_KEY: ${{ secrets.CONTEXT7_API_KEY }}
+    steps:
+      # Skips until the CONTEXT7_API_KEY secret is added, so main doesn't go red before then
+      - name: Trigger Context7 refresh
+        if: env.CONTEXT7_API_KEY != ''
+        run: |
+          curl -sS --fail-with-body -X POST https://context7.com/api/v1/refresh \
+            -H "Content-Type: application/json" \
+            -H "Authorization: Bearer $CONTEXT7_API_KEY" \
+            -d '{"libraryName": "/${{ github.repository }}"}'
