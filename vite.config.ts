@@ -13,7 +13,7 @@ export default defineConfig({
     },
     rollupOptions: {
       // react/jsx-runtime is a separate import id: without it here, React's JSX code gets bundled in
-      external: ['react', 'react-dom', 'react/jsx-runtime'],
+      external: ['react', 'react/jsx-runtime'],
     },
   },
 })
