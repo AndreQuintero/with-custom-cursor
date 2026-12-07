@@ -1,7 +1,8 @@
 {
   "name": "with-custom-cursor",
   "private": false,
-  "version": "2.0.1",
+  "version": "2.0.2",
+  "description": "React higher-order component that replaces the mouse cursor over a component with any React element, with animation support.",
   "type": "module",
   "scripts": {
     "build": "vite build",
@@ -40,7 +41,8 @@
   "files": [
     "dist",
     "README.md",
-    "CHANGELOG.md"
+    "CHANGELOG.md",
+    "llms.txt"
   ],
   "peerDependencies": {
     "react": "^18.0.0 || ^19.0.0"

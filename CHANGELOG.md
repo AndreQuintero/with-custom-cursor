@@ -1,5 +1,13 @@
 # Changelog
 
+## 2.0.2
+
+### Added
+
+- A package description, so npm search and AI assistants can tell what the package does.
+- A doc comment with an example on `WithCustomCursor`, shown in editors and read by coding agents from the type definitions.
+- `llms.txt`, a plain-text summary of the library for AI assistants, in the repo and the npm package.
+
 ## 2.0.1
 
 ### Fixed
