@@ -16,7 +16,15 @@ jobs:
       - name: Trigger Context7 refresh
         if: env.CONTEXT7_API_KEY != ''
         run: |
-          curl -sS --fail-with-body -X POST https://context7.com/api/v1/refresh \
+          status=$(curl -sS -o response.json -w '%{http_code}' -X POST https://context7.com/api/v1/refresh \
             -H "Content-Type: application/json" \
             -H "Authorization: Bearer $CONTEXT7_API_KEY" \
-            -d '{"libraryName": "/${{ github.repository }}"}'
+            -d '{"libraryName": "/${{ github.repository }}"}')
+          cat response.json; echo
+          case "$status" in 2*) exit 0;; esac
+          # Context7 allows one refresh per 10 days; inside that window there is nothing to do
+          if grep -q '"too-early"' response.json; then
+            echo "::notice::Context7 refreshed these docs less than 10 days ago, skipping"
+            exit 0
+          fi
+          exit 1
