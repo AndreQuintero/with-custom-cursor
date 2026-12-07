@@ -2,7 +2,7 @@
 
 A Higher-Order Component (HOC) library for React that enables you to easily add a custom cursor to any component.
 
-![with-custom-cursor logo](with-custom-cursor.png)
+![with-custom-cursor logo](with-custom-cursor.webp)
 
 ## Features
 - Wrap any component with a custom cursor that follows mouse movement.
@@ -107,6 +107,11 @@ export const ProjectList = ({ projects }: { projects: Project[] }) => {
 ```
 
 The library positions the cursor, keeps it above the page, hides it from screen readers, and only shows it for a mouse (not for touch or pen).
+
+### Good to know
+
+- **The pointer sits at the centre of your cursor's root element.** Size the root to the shape you want under the pointer. Give extras such as a label `position: absolute` so they don't move that centre.
+- **Call `WithCustomCursor` once, outside your components**, as in step 3. Calling it inside a component creates a new component on every render, so React remounts it and the cursor flickers.
 
 ## API
 
