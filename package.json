@@ -1,7 +1,7 @@
 {
   "name": "with-custom-cursor",
   "private": false,
-  "version": "2.0.0",
+  "version": "2.0.1",
   "type": "module",
   "scripts": {
     "build": "vite build",
@@ -34,7 +34,8 @@
     ".": {
       "types": "./dist/index.d.ts",
       "default": "./dist/index.es.js"
-    }
+    },
+    "./package.json": "./package.json"
   },
   "files": [
     "dist",
